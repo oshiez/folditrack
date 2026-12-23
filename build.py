@@ -25,7 +25,7 @@ for f in ('host.js', 'account.js'): (site / f).write_bytes((here / f).read_bytes
 pub = {k: cfg[k] for k in ('contact',)} | ({'accountsUrl': cfg['accountsUrl'], 'accountsKey': cfg['accountsKey']} if acc else {}) | ({'feedbackKey': cfg['feedbackKey']} if fb else {})
 (site / 'config.js').write_text('window.foldiSite=' + json.dumps(pub).replace('<', '\\u003c') + ';\n', encoding='utf-8')
 # the terms and the privacy policy say what this version really does
-import shutil; shutil.rmtree(root / 'shots', ignore_errors=True); shutil.copytree(here / 'web' / 'shots', root / 'shots')
+import shutil; shutil.rmtree(root / 'shots', ignore_errors=True); shutil.copytree(here / 'web' / 'shots', root / 'shots'); shutil.copytree(here / 'web' / 'fonts', root / 'fonts', dirs_exist_ok=True)
 for f, to in ((here / 'legal/terms.html', site), (here / 'legal/privacy.html', site), (here / 'web/index.html', root)):
     t = f.read_text(encoding='utf-8')
     for k, on in (('accounts', acc), ('feedback', fb), ('online', acc or fb), ('contact', bool(cfg['contact'])), ('place', bool(cfg['place'])), ('operator', bool(cfg['operator']))):
