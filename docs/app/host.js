@@ -29,10 +29,11 @@
         permissions: { state: async () => state(), request: async () => { await Notification.requestPermission(); return state(); }, manage: async () => { throw new Error('Turn on notifications for FoldiTrack in your device’s settings, then open it again.'); } }
       };
     }
-    if (!ask && !alone) await new Promise(f => { asked.push(f); setTimeout(f, 2500); });
+    const native = !!navigator.install && !/Android/.test(navigator.userAgent);
+    if (!ask && !alone && !native) await new Promise(f => { asked.push(f); setTimeout(f, 2500); });
     return { install: {
-      state: async () => alone ? '' : ask ? 'available' : '',
-      request: async () => { if (!ask) return 'unavailable'; const e = ask; await e.prompt(); const { outcome } = await e.userChoice; ask = null; return outcome === 'accepted' ? 'installed' : ''; },
+      state: async () => alone ? '' : ask || native ? 'available' : '',
+      request: async () => { if (!ask) { if (!native) return 'unavailable'; try { await navigator.install(); return 'installed'; } catch (x) { return x.name === 'AbortError' ? '' : 'unavailable'; } } const e = ask; await e.prompt(); const { outcome } = await e.userChoice; ask = null; return outcome === 'accepted' ? 'installed' : ''; },
       open: async () => 'unavailable'
     } };
   };
